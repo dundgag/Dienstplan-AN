@@ -7,17 +7,17 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dienstplan">
-<meta name="theme-color" content="#0b1433">
+<meta name="theme-color" content="#035aa7">
 <script src="config.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b1433;--p1:#121c45;--p2:#1a2558;--ln:#2a3672;--ink:#eef1ff;--mut:#a9b2dd;--acc:#4fc1c6;--hot:#e8452c;--warm:#f7e463;--ok:#3ec98a;--mid:#f0a03c}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Sans 3",system-ui,sans-serif;line-height:1.05;margin:0}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--ln);background:var(--p2);border-radius:10px;padding:9px 14px;min-height:44px}
 button:hover{border-color:var(--acc)}button.pri{background:var(--acc);color:#0b1433;border-color:var(--acc);font-weight:700}
@@ -60,7 +60,7 @@ input,select,textarea{background:var(--p1);border:1px solid var(--ln);border-rad
 header{background:linear-gradient(90deg,#0b1433,#16236a);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:20}
 .hd{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 16px;max-width:1400px;margin:0 auto}
 .hd h1{font-size:clamp(22px,3vw,32px);font-weight:800}
-.mnav{display:flex;align-items:center;gap:6px}.mnav b{font-family:"Red Hat Display";font-size:20px;min-width:9.5em;text-align:center}
+.mnav{display:flex;align-items:center;gap:6px}.mnav b{font-family:"Source Sans 3";font-size:20px;min-width:9.5em;text-align:center}
 .mnav button{width:44px;padding:0;font-size:20px}
 nav.tabs{display:flex;gap:4px;overflow-x:auto;margin-inline-start:auto}
 nav.tabs button{background:none;border-color:transparent;color:var(--mut);font-weight:700}
@@ -177,7 +177,7 @@ html,body{overscroll-behavior:none}
 .dnav h2{font-size:clamp(28px,5vw,48px);font-weight:800;flex:1;min-width:12ch}
 .dnav h2 small{display:block;font-size:16px;font-weight:500;color:var(--mut);margin-top:6px}
 .amp{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:18px 20px;border-radius:18px;color:#0b1433;margin-bottom:14px}
-.amp b{font-family:"Red Hat Display";font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1}
+.amp b{font-family:"Source Sans 3";font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1}
 .amp .lbl{font-weight:700;font-size:18px}.amp .sub{font-size:15px}
 .amp .sa{display:flex;align-items:center;gap:8px;margin-inline-start:auto;font-weight:700}
 .amp .sa button{width:44px;padding:0;background:rgba(11,20,51,.15);border-color:rgba(11,20,51,.3);color:#0b1433;font-size:20px}
@@ -225,7 +225,7 @@ html,body{overscroll-behavior:none}
 .bb s{position:absolute;inset-block:-2px;width:2px;background:#fff}
 .neg{color:var(--hot);font-weight:700}.pos{color:var(--ok);font-weight:700}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0 18px}
-.kpi div{background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}.kpi b{display:block;font-family:"Red Hat Display";font-size:34px;font-weight:800}
+.kpi div{background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}.kpi b{display:block;font-family:"Source Sans 3";font-size:34px;font-weight:800}
 </style>
 <div class="bar"><div class="seg" role="group" aria-label="Zeitraum"><button data-act="ov" data-v="m">Monat</button><button data-act="ov" data-v="y">Jahr</button></div></div>
 <div id="ovv"></div>
@@ -334,6 +334,43 @@ nav.tabs .s{display:none}
  .frm{grid-template-columns:minmax(0,1fr)}
  #sheet .in{padding:16px 14px calc(20px + env(safe-area-inset-bottom));max-height:85vh}
  #toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+</style>
+<style>
+/* ===== Farbwelt St. Marien-Hospital Düren: Blau, Weiß, Grün ===== */
+:root{color-scheme:light;--bg:#f3f6fa;--p1:#ffffff;--p2:#eaf1f8;--ln:#d3dfec;--ink:#1c2b3c;--mut:#5b6b7d;--acc:#035aa7;--acc2:#357bb8;--hot:#d23f2a;--warm:#c98a00;--ok:#259c4a;--mid:#e08a1e}
+body{font-family:"Source Sans 3",system-ui,sans-serif}h1,h2,h3{font-weight:700;color:var(--acc)}
+:focus-visible{outline-color:var(--acc2)}
+button{background:#fff;color:var(--ink)}button.pri,.seg button[aria-pressed=true],.pst.cur,#pmB[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+header{background:var(--acc);border-bottom:0;box-shadow:0 2px 10px rgba(3,40,80,.18)}
+header h1,.mnav b{color:#fff}header .mnav button{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff}
+#st{color:rgba(255,255,255,.9)}
+nav.tabs button{color:rgba(255,255,255,.8)}nav.tabs button[aria-current=true]{background:#fff;color:var(--acc);border-color:#fff}
+.demo{background:#ffd54a;color:#1c2b3c}
+.lgmsg,.pmlate,.mstat.ph-planung,.mstat.ph-pruefen,#warnB.has{color:#b8321f}#warnB.has{border-color:var(--hot)}
+.mb{background:#eaf1f8;border-color:var(--acc2)}
+#login{background:linear-gradient(180deg,var(--acc) 0 38%,var(--bg) 38%)}#lgdemo a{color:var(--acc)}
+.chip[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px #fff inset}
+#multiB[aria-pressed=true]{background:#ffd54a;color:#1c2b3c;border-color:#e0b400}
+table.g{background:#fff;border:1px solid var(--ln)}
+.g thead th{background:#eaf1f8;color:var(--ink)}
+.g th.dt,.g td.dt{background:#f5f8fc}
+.g td.s{background:#f7f9fc}
+.g tfoot td{background:#eaf1f8}
+.g tr.we td:not(.dt){background-color:rgba(3,90,167,.05)}.g tr.we td.dt{color:var(--acc)}
+.g tr.today td.dt,.g tr.today td.dt a{background:var(--acc);color:#fff!important}.g tr.today td.dt small{color:#fff}
+.g th.g1{border-top-color:var(--acc)}.g th.g3{border-top-color:var(--acc2)}.g th.g2{border-top-color:var(--ok)}
+.g td.an{color:var(--ink)}
+.amp-ok{background:#cdeed8}.amp-mid{background:#ffe2b8}.amp-bad{background:#ffc9c2;color:#8a1c0f!important}
+.amp{color:var(--ink)}.amp .sa button{background:rgba(3,90,167,.08);border-color:rgba(3,90,167,.3);color:var(--acc)}
+.mr.we,.cc.we{background:#eef3f9}.cc{color:var(--ink)}
+.kpi b{color:var(--acc)}
+#sheet{background:rgba(20,40,70,.45)}
+#toast{background:var(--acc);color:#fff}
+.pm{background:#fff}
+@media(max-width:760px){
+ nav.tabs{background:#fff;border-top:1px solid var(--ln);box-shadow:0 -2px 10px rgba(3,40,80,.08)}
+ nav.tabs button{color:var(--mut)}nav.tabs button[aria-current=true]{background:transparent;color:var(--acc)}
 }
 </style>
 <script>
@@ -659,6 +696,8 @@ const persons=()=>{const o={1:0,3:1,2:2,0:3};return[...cfg().persons].sort((a,b)
 const cellAt=(y,m,d,pid)=>{const[a,b,c]=norm(y,m,d);return M(key(a,b)).c[pid]?.[c]};
 const wishAt=(y,m,d,pid)=>{const[a,b,c]=norm(y,m,d);return M(key(a,b)).w[pid]?.[c]};
 const bdCode=i=>(i.we||i.ft)?'24':cfg().bdWT;
+/* dunklere Variante einer Kürzelfarbe für Schrift auf Weiß (Wünsche) */
+const dk=c=>{const h=String(c||'#888888').replace('#','');if(h.length!==6)return'#555';const f=i=>{const v=parseInt(h.slice(i,i+2),16),l=(parseInt(h.slice(0,2),16)*299+parseInt(h.slice(2,4),16)*587+parseInt(h.slice(4,6),16)*114)/1000,k=l>150?0.5:0.8;return Math.round(v*k).toString(16).padStart(2,'0')};return'#'+f(0)+f(2)+f(4)};
 const txt=c=>{const h=c.replace('#','');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return(r*299+g*587+b*114)/1000>140?'#0b1433':'#fff'};
 const label=a=>a?(a.p?(per(a.p)?.k||'?'):a.t):'';
 const fullName=a=>a?(a.p?(per(a.p)?.n||'?'):a.t):'';
@@ -799,7 +838,7 @@ function rMe(){const{y,m}=ui,n=dim(y,m),mo=M(key(y,m)),ps=persons();if(!ps.lengt
  for(let d=1;d<=n;d++){const i=day(y,m,d),c=mo.c[p.id]?.[d],w=mo.w[p.id]?.[d],cd=c&&codeOf(c.k),mine=slotsOfPerson(mo,p.id,d),isT=td.getFullYear()===y&&td.getMonth()===m&&td.getDate()===d,act=active(p,y,m,d);
   let duty='';if(mine.length){const s0=mine[0],oth=cfg().slots.filter(x=>x.id!==s0.id&&(x.t==='na')===(s0.t==='na')&&occ(mo,x.id,d)).map(x=>label(mo.s[x.id][d]));duty=`<span class="cdu">${esc(s0.t==='na'?'NEF':s0.n.replace('Dienst ',''))}</span>${oth.length?`<span class="cmit">mit ${esc(oth.join(', '))}</span>`:''}`}
   const wd=w?codeOf(w.k):null;
-  cal+=`<a href="#" class="cc${i.we||i.ft?' we':''}${mine.length?' duty':''}${isT?' today':''}${act?'':' off'}" data-act="goday" data-d="${d}" title="${esc(i.ft||'')}"><span class="cn${i.ft?' ft':''}">${d}</span>${c?`<span class="cco" style="background:${esc(cd?.bg||'#8a94c7')};color:${txt(cd?.bg||'#8a94c7')}">${esc(c.k)}</span>`:''}${duty}${w&&!(c&&w.s==='ok')?`<span class="cwi" style="color:${esc(wd?.bg||'#f7e463')}">${esc(w.k)}${w.s==='!'?'!':w.s==='?'?'?':''}</span>`:''}</a>`}
+  cal+=`<a href="#" class="cc${i.we||i.ft?' we':''}${mine.length?' duty':''}${isT?' today':''}${act?'':' off'}" data-act="goday" data-d="${d}" title="${esc(i.ft||'')}"><span class="cn${i.ft?' ft':''}">${d}</span>${c?`<span class="cco" style="background:${esc(cd?.bg||'#8a94c7')};color:${txt(cd?.bg||'#8a94c7')}">${esc(c.k)}</span>`:''}${duty}${w&&!(c&&w.s==='ok')?`<span class="cwi" style="color:${dk(wd?.bg||'#c98a00')}">${esc(w.k)}${w.s==='!'?'!':w.s==='?'?'?':''}</span>`:''}</a>`}
  cal+='</div>';
  $('#mev').innerHTML=`<div class="mesel"><label for="mesel" class="mut">Person</label><select id="mesel">${ps.map(x=>`<option value="${esc(x.id)}"${x.id===p.id?' selected':''}>${esc(x.n)}</option>`).join('')}</select><div class="seg" role="group" aria-label="Ansicht"><button data-act="mev" data-v="cal" aria-pressed="${ui.meView==='cal'}">Kalender</button><button data-act="mev" data-v="list" aria-pressed="${ui.meView==='list'}">Liste</button></div></div>
  <h2 style="font-size:clamp(26px,4vw,40px);margin:0 0 4px">${esc(p.n)} · ${MON[m]} ${y}</h2><p class="mstat ph-${phaseOf(mo,y,m)}">${phaseText(mo,y,m)}</p>
@@ -815,7 +854,7 @@ function rPlan(){const{y,m}=ui,k=key(y,m),mo=M(k),n=dim(y,m);M(key(...norm(y,m-1
  for(const b of document.querySelectorAll('[data-act=mode]'))b.setAttribute('aria-pressed',b.dataset.v===ui.mode);
  $('#prio').hidden=ui.mode!=='wish';$('#prio').value=ui.prio;$('#undoB').disabled=!undo.length;
  const cs=cfg().codes.filter(c=>ui.mode==='wish'||c.cat!=='wish');
- $('#chips').innerHTML=grouped(cs,c=>`<button class="chip${ui.mode==='wish'?' wishc':''}" data-act="chip" data-v="${esc(c.k)}" title="${esc(c.l)}" aria-pressed="${ui.code===c.k}" style="background:${esc(c.bg)};color:${ui.mode==='wish'?esc(c.bg):txt(c.bg)}">${esc(c.k)}</button>`,true)+`<button class="chip" data-act="chip" data-v="⌫" aria-pressed="${ui.code==='⌫'}" title="Eintrag löschen">⌫ Leeren</button>`;
+ $('#chips').innerHTML=grouped(cs,c=>`<button class="chip${ui.mode==='wish'?' wishc':''}" data-act="chip" data-v="${esc(c.k)}" title="${esc(c.l)}" aria-pressed="${ui.code===c.k}" style="background:${esc(c.bg)};color:${ui.mode==='wish'?dk(c.bg):txt(c.bg)}">${esc(c.k)}</button>`,true)+`<button class="chip" data-act="chip" data-v="⌫" aria-pressed="${ui.code==='⌫'}" title="Eintrag löschen">⌫ Leeren</button>`;
  $('#hint').classList.toggle('on',!!(ui.code||ui.multi));
  $('#hint').textContent=ui.multi?(ui.code?`Markieren an: Mit dem Finger über mehrere Felder ziehen – „${ui.code}“ wird überall eingetragen.`:'Markieren an: Mit dem Finger über mehrere Felder ziehen, danach Kürzel auswählen. Zum Scrollen wieder ausschalten.'):ui.code?`„${ui.code}“ gewählt: Felder antippen zum ${ui.mode==='wish'?'Eintragen als Wunsch':'Eintragen'}. Nochmal antippen entfernt.`:(matchMedia('(max-width:760px)').matches?'Feld antippen oder Kürzel wählen · „Markieren“ für mehrere Felder':'Tipp: Kürzel oben wählen und Felder antippen, oder ein Feld direkt antippen. Mit der Maus über mehrere Felder ziehen markiert sie alle (am iPhone erst „Markieren“ einschalten). Dienstspalten (rot markiert) öffnen die Personenauswahl.');
  const hasSug=cfg().slots.some(s=>Object.values(mo.s[s.id]||{}).some(a=>a.v));
@@ -829,8 +868,8 @@ function rPlan(){const{y,m}=ui,k=key(y,m),mo=M(k),n=dim(y,m);M(key(...norm(y,m-1
   for(const s of sl){const a=occ(mo,s.id,d),nr=!a&&s.t==='ruf'&&needRuf(mo,d);h+=`<td class="s${mo.chgS?.[s.id]?.[d]?' chg':''}${a?.v?' sug':''}${!a&&((s.req&&s.t!=='ruf')||nr)?' open':''}" data-act="slot" data-s="${esc(s.id)}" data-d="${d}" title="${esc(nr?'Rufdienst nötig: kein reiner Dienstreihe-1-Dienst':fullName(a))}">${a?esc(label(a)):(s.req&&s.t!=='ruf'?'offen':nr?'nötig':'')}</td>`}
   for(const p of ps){const c=mo.c[p.id]?.[d],wi=mo.w[p.id]?.[d],act=active(p,y,m,d);let inner='',sty='';
    if(c){const cd=codeOf(c.k);if(cd)sty=`background:${esc(cd.bg)};color:${txt(cd.bg)}`;inner=esc(c.k)+(wi?'<span class="dot" title="Wunsch: '+esc(wi.k)+'"></span>':'')}
-   else if(wi){const cd=codeOf(wi.k);inner=`<span class="w" style="color:${esc(cd?.bg||'#f7e463')}">${esc(wi.k)}${{'!':'!','?':'?','j':'~','ok':' ✓'}[wi.s]||''}</span>`}
-   else if(!act)sty='background:repeating-linear-gradient(45deg,transparent 0 5px,rgba(255,255,255,.06) 5px 10px)';
+   else if(wi){const cd=codeOf(wi.k);inner=`<span class="w" style="color:${dk(cd?.bg||'#c98a00')}">${esc(wi.k)}${{'!':'!','?':'?','j':'~','ok':' ✓'}[wi.s]||''}</span>`}
+   else if(!act)sty='background:repeating-linear-gradient(45deg,transparent 0 5px,rgba(3,90,167,.08) 5px 10px)';
    h+=`<td class="c${mo.chg?.[p.id]?.[d]?' chg':''}" data-act="cell" data-p="${esc(p.id)}" data-d="${d}" style="${sty}" title="${esc(p.n)}, ${d}.">${inner}</td>`}
   const sf=staffing(y,m,d);
   h+=sf?`<td class="an ${sf.cls}" title="${sf.n} anwesend, ${sf.need} benötigt">${sf.n}/${sf.need}</td>`:'<td></td>';
@@ -898,7 +937,7 @@ function rOv(){const{y,m}=ui;for(const b of document.querySelectorAll('[data-act
  $('#ovv').innerHTML=h+'</tbody></table></div><p class="mut" style="font-size:13px">Balken: weißer Strich = Wunschzahl, rot = über Höchstzahl. Urlaub/FB zählen nur Werktage.</p>'}
 
 function rTeam(){$('#sampleNote').textContent=cfg().sample?'Das ist ein Beispiel-Team mit erfundenen Namen. Ersetze es über „Mehrere Namen einfügen“ oder bearbeite die Personen einzeln.':'';
- $('#teaml').innerHTML=persons().map(p=>`<div class="pc"><h3>${esc(p.n)} <span class="k">${esc(p.k)}</span><span class="k" title="${esc(roleL(p))}">${roleOf(p)}${p.chef?' ★':''}</span>${p.nd?' <span class="k" style="background:#4a2a3a;color:#ffb3c1">keine Dienste</span>':''}</h3><span style="font-size:15px">${esc(roleL(p))}</span>
+ $('#teaml').innerHTML=persons().map(p=>`<div class="pc"><h3>${esc(p.n)} <span class="k">${esc(p.k)}</span><span class="k" title="${esc(roleL(p))}">${roleOf(p)}${p.chef?' ★':''}</span>${p.nd?' <span class="k" style="background:#fde3df;color:#a2301f">keine Dienste</span>':''}</h3><span style="font-size:15px">${esc(roleL(p))}</span>
  <span class="mut" style="font-size:14px">${grpL(p)} · ${esc(p.an)} % · Wunsch ${esc(p.wu)} (WE ${esc(p.wuWE)}) · max ${esc(p.mx)} (WE ${esc(p.mxWE)})</span>
  <span class="mut" style="font-size:14px">Urlaub ${esc(p.ur)} · FB ${esc(p.fb)}</span>${pers(p).length?`<span style="font-size:14px">Im Haus: ${esc(perTxt(p))}</span>`:''}${yearBar(p)}
  <div class="row"><button data-act="pedit" data-p="${esc(p.id)}">Bearbeiten</button><button data-act="pup" data-p="${esc(p.id)}" aria-label="Nach oben">↑</button><button data-act="pdown" data-p="${esc(p.id)}" aria-label="Nach unten">↓</button></div></div>`).join('')}
@@ -944,7 +983,7 @@ function applyCode(mo,pid,d,code,mode,prio){const{y,m}=ui;
  else{const cur=mo.w[pid]?.[d];if(code==='⌫'||(cur?.k===code&&cur?.s===prio)){if(mo.w[pid])delete mo.w[pid][d]}else(mo.w[pid]=mo.w[pid]||{})[d]={k:code,s:prio}}}
 
 function openCell(pid,d){const{y,m}=ui,mo=M(key(y,m)),p=per(pid),c=mo.c[pid]?.[d],w=mo.w[pid]?.[d],i=day(y,m,d);
- const b=(k,mode)=>{const cd=codeOf(k);return`<button class="chip${mode==='wish'?' wishc':''}" data-act="cset" data-p="${esc(pid)}" data-d="${d}" data-v="${esc(k)}" data-m="${mode}" style="background:${esc(cd.bg)};color:${mode==='wish'?esc(cd.bg):txt(cd.bg)}" title="${esc(cd.l)}">${esc(k)}</button>`};
+ const b=(k,mode)=>{const cd=codeOf(k);return`<button class="chip${mode==='wish'?' wishc':''}" data-act="cset" data-p="${esc(pid)}" data-d="${d}" data-v="${esc(k)}" data-m="${mode}" style="background:${esc(cd.bg)};color:${mode==='wish'?dk(cd.bg):txt(cd.bg)}" title="${esc(cd.l)}">${esc(k)}</button>`};
  sheet(`<h3>${esc(p.n)}</h3><p class="mut" style="margin:0 0 10px">${WDL[i.w]}, ${d}. ${MON[m]} · Plan: <b>${esc(c?.k||'–')}</b>${c?' ('+esc(codeOf(c.k)?.l||'')+')':''} · Wunsch: <b>${w?esc(w.k)+(w.s==='!'?' (unbedingt)':w.s==='ok'?' (übernommen)':''):'–'}</b></p>
  <h3 style="font-size:16px">Im Plan eintragen</h3>${grouped(cfg().codes.filter(x=>x.cat!=='wish'),x=>b(x.k,'plan'))}<div class="chips" style="flex-wrap:wrap"><button class="chip" data-act="cset" data-p="${esc(pid)}" data-d="${d}" data-v="⌫" data-m="plan">⌫ Leeren</button></div>
  <h3 style="font-size:16px;margin-top:10px">Als Wunsch eintragen</h3><select id="cprio" style="margin:4px 0"><option value="w">gewünscht</option><option value="!">unbedingt</option><option value="?">Vorschlag</option><option value="j">Joker</option></select>
@@ -1033,7 +1072,7 @@ function movePerson(id,dir){mutCfg(c=>{const a=c.persons,i=a.findIndex(p=>p.id==
 
 /* Zeiträume */
 const perRow=r=>`<div class="prow" style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap"><input type="date" class="pv" value="${esc(r.von||'')}" aria-label="von"><span>bis</span><input type="date" class="pb" value="${esc(r.bis||'')}" aria-label="bis"><button data-act="perdel" aria-label="Zeitraum entfernen">✕</button></div>`;
-function yearBar(p){if(!pers(p).length)return'';const y=ui.y;let h='';for(let mm=0;mm<12;mm++){let a=0;const n=dim(y,mm);for(let d=1;d<=n;d++)if(active(p,y,mm,d))a++;h+=`<span title="${MON[mm]}: ${a} Tage" style="flex:1;height:10px;border-radius:3px;background:${a?`rgba(79,193,198,${0.25+0.75*a/n})`:'var(--p2)'}"></span>`}
+function yearBar(p){if(!pers(p).length)return'';const y=ui.y;let h='';for(let mm=0;mm<12;mm++){let a=0;const n=dim(y,mm);for(let d=1;d<=n;d++)if(active(p,y,mm,d))a++;h+=`<span title="${MON[mm]}: ${a} Tage" style="flex:1;height:10px;border-radius:3px;background:${a?`rgba(3,90,167,${0.25+0.75*a/n})`:'var(--p2)'}"></span>`}
  return`<div style="display:flex;gap:2px;margin-top:4px" aria-label="Anwesenheit ${y} nach Monaten">${h}</div><div class="mut" style="display:flex;justify-content:space-between;font-size:13px"><span>Jan ${y}</span><span>Dez</span></div>`}
 function openRange(){const{y,m}=ui,ps=persons(),t0=iso(y,m,1),t1=iso(y,m,dim(y,m));
  const opt=GROUPS.filter(g=>g[0]!=='Wunsch').map(([l,cs])=>{const list=cfg().codes.filter(c=>cs.includes(c.cat));return list.length?`<optgroup label="${l}">${list.map(c=>`<option value="${esc(c.k)}">${esc(c.k)} – ${esc(c.l)}</option>`).join('')}</optgroup>`:''}).join('');
@@ -1090,7 +1129,7 @@ function paintSel(){const ix=pIdx(),[a,b]=[Math.min(sel.p0,sel.p1),Math.max(sel.
  for(const td of document.querySelectorAll('#grid td.c')){const i=ix[td.dataset.p],x=+td.dataset.d;td.classList.toggle('selc',i>=a&&i<=b&&x>=c&&x<=d)}
  const n=(b-a+1)*(d-c+1);$('#hint').textContent=n+' Feld'+(n>1?'er':'')+' markiert'}
 function applyMany(cells,code,mode,prio){mut(mo=>{for(const[pid,d]of cells){if(code!=='⌫'){const cur=mode==='plan'?mo.c[pid]?.[d]:mo.w[pid]?.[d];if(cur?.k===code&&(mode==='plan'||cur.s===prio))continue}applyCode(mo,pid,d,code,mode,prio)}});toast(`${cells.length} Felder ${code==='⌫'?'geleert':'mit „'+code+'“ belegt'}`)}
-function openMulti(cells){A._sel=cells;const b=(k,mode)=>{const cd=codeOf(k);return`<button class="chip${mode==='wish'?' wishc':''}" data-act="mset" data-v="${esc(k)}" data-m="${mode}" style="background:${esc(cd.bg)};color:${mode==='wish'?esc(cd.bg):txt(cd.bg)}" title="${esc(cd.l)}">${esc(k)}</button>`};
+function openMulti(cells){A._sel=cells;const b=(k,mode)=>{const cd=codeOf(k);return`<button class="chip${mode==='wish'?' wishc':''}" data-act="mset" data-v="${esc(k)}" data-m="${mode}" style="background:${esc(cd.bg)};color:${mode==='wish'?dk(cd.bg):txt(cd.bg)}" title="${esc(cd.l)}">${esc(k)}</button>`};
  const ds=[...new Set(cells.map(c=>c[1]))],ps=[...new Set(cells.map(c=>c[0]))];
  sheet(`<h3>${cells.length} Felder markiert</h3><p class="mut" style="margin:0 0 10px">${ps.length===1?esc(per(ps[0]).n):ps.length+' Personen'} · ${Math.min(...ds)}. bis ${Math.max(...ds)}. ${MON[ui.m]}</p>
  <h3 style="font-size:16px">Im Plan eintragen</h3>${grouped(cfg().codes.filter(x=>x.cat!=='wish'),x=>b(x.k,'plan'))}<div class="chips" style="flex-wrap:wrap"><button class="chip" data-act="mset" data-v="⌫" data-m="plan">⌫ Leeren</button></div>
