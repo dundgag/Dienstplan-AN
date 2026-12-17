@@ -500,7 +500,7 @@ function applySheet(k,rows){
  for(const name in mo.c)for(const d in mo.c[name]){const c=mo.c[name][d],sid=['a1','a2'].find(s=>mo.s[s]?.[d]?.p===name);
   if(sid&&codeOf(c.k)?.cat==='bd')c.a=sid;else if(c.k==='d'){const pd=+d-1,ps=['a1','a2'].find(s=>mo.s[s]?.[pd]?.p===name);if(ps)c.a='d:'+ps+':'+k+':'+pd}}
  const ex=G.appRows['m:'+k];if(ex?.json){try{const j=JSON.parse(ex.json);if(j.st)mo.st=j.st;if(j.chg)mo.chg=j.chg;if(j.chgS)mo.chgS=j.chgS;if(j.log)mo.log=j.log;if(j.r)mo.r=j.r;for(const s in j.sug||{})for(const d in j.sug[s])if(mo.s[s]?.[d])mo.s[s][d].v=1}catch(e){}}
- S.months[k]=mo;G.base[k]={rows:days,cs,slotCols,pcols,head};G.extra[k]=extraJSON(mo);G.missing.delete(k)}
+ S.months[k]=mo;G.base[k]={rows:days,cs,slotCols,pcols,head,roles:(rows[1]||[]).map(x=>String(x??'').trim())};G.extra[k]=extraJSON(mo);G.missing.delete(k)}
 function M(k){if(!S.months[k]){S.months[k]=normM(null);S.months[k]._loading=true;queueLoad(k)}return S.months[k]}
 let qt;function queueLoad(k){G.queue.add(k);clearTimeout(qt);qt=setTimeout(loadQueued,40)}
 async function loadQueued(){if(!G.ready){qt=setTimeout(loadQueued,200);return}const ks=[...G.queue];G.queue.clear();if(!ks.length)return;
@@ -760,8 +760,14 @@ function autoPlan(mo){const{y,m}=ui,n=dim(y,m),st=stats(y,m);let cnt=0,miss=0;
 function renderBanner(){const b=$('#mbanner');if(!b)return;if(!G.ready||!['plan','nef','tag','me'].includes(ui.tab)){b.innerHTML='';return}const k=key(ui.y,ui.m),mo=M(k);
  if(mo._loading){b.innerHTML='<div class="mb">Lädt '+esc(titleOf(k))+' …</div>';return}
  if(G.missing.has(k)){b.innerHTML=`<div class="mb">Für <b>${esc(titleOf(k))}</b> gibt es noch kein Blatt in der Tabelle.<button class="pri" data-act="mkmonth">Monat anlegen</button></div>`;return}
- const miss=G.base[k]?cfg().persons.filter(p=>activeMonth(p,ui.y,ui.m)&&G.base[k].pcols[p.n]==null):[];
- b.innerHTML=miss.length?`<div class="mb">Im Monatsblatt fehlt eine Spalte für: <b>${miss.map(p=>esc(p.n)).join(', ')}</b><button data-act="addcols">Spalten ergänzen</button></div>`:''}
+ const B=G.base[k];if(!B){b.innerHTML='';return}
+ const miss=cfg().persons.filter(p=>activeMonth(p,ui.y,ui.m)&&B.pcols[p.n]==null),unk=Object.keys(B.pcols).filter(n=>!per(n));
+ let h='';
+ for(const n of unk){const ci=B.pcols[n],role=(B.roles[ci]||'').match(/CA|OA|FA|AA/)?.[0]||'AA',cand=[...cfg().persons].filter(p=>B.pcols[p.n]==null).sort((a,c)=>simil(c.n,n)-simil(a.n,n));
+  h+=`<div class="mb">In der Tabelle steht die Spalte <b>„${esc(n)}“</b>, im Team gibt es den Namen nicht.${cand.length?`<span>Gehört sie zu</span><select id="map-${esc(ci)}">${simil(cand[0].n,n)<0.5?'<option value="">– bitte wählen –</option>':''}${cand.map(p=>`<option value="${esc(p.n)}">${esc(p.n)}</option>`).join('')}</select><button data-act="mapname" data-from="${esc(n)}" data-sel="map-${esc(ci)}">Ja, gleiche Person</button>`:''}<button data-act="adopt" data-n="${esc(n)}" data-r="${esc(role)}">Als neue Person ins Team</button></div>`}
+ if(miss.length)h+=`<div class="mb">Im Monatsblatt fehlt eine Spalte für: <b>${miss.map(p=>esc(p.n)).join(', ')}</b><button data-act="addcols">Spalten ergänzen</button></div>`;
+ b.innerHTML=h}
+function simil(a,b){a=String(a).toLowerCase().replace(/[^a-zäöüß]/g,'');b=String(b).toLowerCase().replace(/[^a-zäöüß]/g,'');if(!a||!b)return 0;if(a.includes(b)||b.includes(a))return 0.9;let p=0;while(p<a.length&&p<b.length&&a[p]===b[p])p++;return p/Math.max(a.length,b.length)}
 const SCX='.scroll,#chips';
 function render(){if(!S.cfg)return;renderBanner();
  const sec0=document.querySelector('main section:not([hidden])'),same=render.last===ui.tab+'|'+ui.y+'|'+ui.m||render.lastTab===ui.tab;
@@ -1015,6 +1021,8 @@ const A={
  setsid:()=>{const v=$('#lgsid').value.trim(),m=v.match(/\/d\/([a-zA-Z0-9_-]{20,})/)||v.match(/^([a-zA-Z0-9_-]{20,})$/);if(!m){loginMsg('Das sieht nicht nach einem Link zu einer Google-Tabelle aus.');return}SID=m[1];lsSet('sid',SID);showLogin()},
  chsid:()=>{try{localStorage.removeItem(LS+'sid')}catch(e){}location.href=location.pathname},
  demoreset:()=>{try{localStorage.removeItem(LS+'demo')}catch(e){}location.reload()},
+ mapname:t=>{const from=t.dataset.from,to=$('#'+t.dataset.sel).value;if(!to){toast('Bitte erst die Person auswählen');return}G.renames.push([from,to]);touch('roster/config');toast(`„${from}“ wird überall zu „${to}“`)},
+ adopt:t=>{const n=t.dataset.n,r=t.dataset.r;mutCfg(c=>c.persons.push({id:n,n,k:n.replace(/,.*/,'').slice(0,3),rolle:r,chef:r==='CA',nd:false,g:gOf(r,false),an:100,wu:r==='CA'?0:4,wuWE:2,mx:r==='CA'?0:6,mxWE:2,ur:31,fb:5,ue:0,per:[],von:'',bis:''}));G.reloadAll=true;toast(n+' ins Team übernommen – Position bitte unter Team prüfen')},
  mkmonth:async t=>{t.disabled=true;try{await createMonthSheet(ui.y,ui.m);toast(sheetName(ui.y,ui.m)+' angelegt');M(key(ui.y,ui.m))}catch(e){toast('Fehler: '+e.message);t.disabled=false}},
  addcols:async t=>{t.disabled=true;try{await addCols(key(ui.y,ui.m))}catch(e){toast('Fehler: '+e.message);t.disabled=false}},
 
