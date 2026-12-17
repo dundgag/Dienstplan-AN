@@ -524,7 +524,7 @@ function extraJSON(mo){const sug={};for(const s in mo.s)for(const d in mo.s[s])i
  return JSON.stringify({st:mo.st||null,chg:mo.chg||null,chgS:mo.chgS||null,log:mo.log&&mo.log.length?mo.log:null,r:mo.r&&Object.keys(mo.r).length?mo.r:null,sug:Object.keys(sug).length?sug:null})}
 function applySheet(k,rows){
  const[y,m1]=k.split('-').map(Number),m=m1-1,n=dim(y,m),head=(rows[0]||[]).map(x=>String(x??'').trim()),col=nm=>head.indexOf(nm);
- const cs={a1:col(HD.A1),a2:col(HD.A2),ruf:col(HD.RUF),wun:col(HD.WUN),staff:col(HD.STAFF),saele:col(HD.SAELE),note:col(HD.NOTE)};
+ const cs={a1:col(HD.A1),a2:col(HD.A2),ruf:col(HD.RUF),wun:col(HD.WUN)>=0?col(HD.WUN):col('Pflege'),staff:col(HD.STAFF),saele:col(HD.SAELE),note:col(HD.NOTE)};
  const slotCols={};if(cs.a1>=0)slotCols.a1=cs.a1;if(cs.a2>=0)slotCols.a2=cs.a2;if(cs.ruf>=0)slotCols.ruf=cs.ruf;NEFC.forEach(x=>{const i=col(x);if(i>=0)slotCols['nef:'+x]=i});
  const pcols={};if(cs.wun>=0&&cs.staff>cs.wun)for(let c=cs.wun+1;c<cs.staff;c++)if(head[c])pcols[head[c]]=c;
  const days=[];for(let d=1;d<=n;d++)days.push((rows[d+1]||[]).map(x=>x==null?'':String(x)));
