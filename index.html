@@ -271,7 +271,7 @@ html,body{overscroll-behavior:none}
 </style>
 <div id="sheet" hidden><div class="in" role="dialog" aria-modal="true" id="sheetin"></div></div>
 <div id="toast" hidden></div>
-<div id="login" hidden><div class="lgin"><h2>Dienstplan Anästhesie</h2><p class="mut">Die Daten liegen in eurer Google-Tabelle. Melde dich mit dem Google-Konto an, für das die Tabelle freigegeben ist.</p><div id="lgbody"></div><p id="lgmsg" class="lgmsg"></p><p id="lgdemo"><a href="?demo">Demo ansehen</a></p></div></div>
+<div id="login" hidden><div class="lgin"><h2>Dienstplan Anästhesie</h2><p class="mut">Die Daten liegen in eurer Google-Tabelle. Melde dich mit dem Google-Konto an, für das die Tabelle freigegeben ist.</p><div id="lgbody"></div><p id="lgmsg" class="lgmsg"></p><p id="lgdemo" hidden></p></div></div>
 
 <style>
 nav.tabs button{flex:none;white-space:nowrap;display:flex;align-items:center;gap:6px}
@@ -424,7 +424,7 @@ const setSt=t=>{const e=$('#st');e.title=t;const sh=/fehlgeschlagen/.test(t)?'�
    Aufbau wie im Apps-Script: Blätter „Team“, „Kürzel“, „Einstellungen“, Monatsblätter „Januar 2027“ …
    Zusatzdaten der App (Planungsphase, Änderungsprotokoll, Saalplanung) liegen im versteckten Blatt „_App“. */
 const XC=window.DP_CONFIG||{};
-const DEMO=/[?&]demo\b/.test(location.search)||!XC.clientId;
+const DEMO=false; /* keine Beispieldaten mehr – die App zeigt nur eure eigene Google-Tabelle */
 /* Nur-Lesen: Eingabe ausschließlich in der Google-Tabelle. Schreiben nur, wenn in config.js edit:true steht. */
 const RO=!XC.edit;
 const SCOPE='https://www.googleapis.com/auth/spreadsheets'+(XC.edit?'':'.readonly');
@@ -464,7 +464,7 @@ function login(){if(!G.tc){initGis(login);return}G.tc.requestAccessToken({prompt
 function logout(){try{if(G.token&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(G.token,()=>{})}catch(e){}G.token=null;sessionStorage.removeItem('dp-tok');location.reload()}
 function loginMsg(t){const e=$('#lgmsg');if(e)e.textContent=t}
 function showLogin(msg){const L=$('#login');L.hidden=false;$('#lgdemo').hidden=!!DEMO;loginMsg(msg||'');
- $('#lgbody').innerHTML=!XC.clientId&&!DEMO?'<p>Die Google-Anmeldung ist noch nicht eingerichtet (config.js). Bis dahin kannst du die Demo ansehen.</p>':
+ $('#lgbody').innerHTML=!XC.clientId&&!DEMO?'<p><b>Noch nicht eingerichtet.</b> Trage in GitHub in der Datei <code>config.js</code> die Google-Client-ID ein. Danach erscheint hier „Mit Google anmelden“ und du kannst den Link zu eurer Google-Tabelle einfügen.</p>':
   (SID?'<button class="pri big" data-act="login">Mit Google anmelden</button>':`<p>Link zur Google-Tabelle einfügen:</p><input id="lgsid" placeholder="https://docs.google.com/spreadsheets/d/…" style="width:100%"><p><button class="pri big" data-act="setsid">Weiter</button></p>`)}
 function hideLogin(){$('#login').hidden=true}
 
@@ -746,7 +746,9 @@ async function afterLogin(){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reloadAll()});
  }catch(e){if(e.message!=='auth')showLogin('Fehler: '+e.message+(/nicht gefunden|Berechtigung/.test(e.message)?' – stimmt der Link, und ist die Tabelle für dein Google-Konto freigegeben?':''))}}
 function askSetup(){return new Promise(res=>{sheet(`<h3>Tabelle einrichten?</h3><p>In dieser Google-Tabelle fehlen die Blätter „Team“, „Kürzel“ und „Einstellungen“. Soll die App sie anlegen? Vorhandene Blätter bleiben unverändert.</p><div class="bar"><button class="pri" id="setupYes">Ja, einrichten</button></div>`);$('#setupYes').onclick=()=>{closeSheet();res(true)};})}
-function start(){if(RO)document.body.classList.add('ro');
+function start(){try{localStorage.removeItem(LS+'demo')}catch(e){}
+ if(!XC.clientId){if(RO)document.body.classList.add('ro');showLogin();return}
+if(RO)document.body.classList.add('ro');
  S.cfg={codes:DEFC.map(r=>({k:r[0],l:r[1],bg:r[6],abw:r[3],dur:r[4],h:r[5],cat:CAT_IN[r[2]]})),slots:[],persons:[],saele:4,aussen:3,bdWT:'21',rules:{frist:30,minWE:2}};
  if(DEMO){$('#demoTag').hidden=false;afterLogin();return}
  loadTok();if(G.token&&SID){initGis();afterLogin()}else{initGis();showLogin()}}

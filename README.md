@@ -4,7 +4,6 @@ Web-App für den Dienstplan des Anästhesie-Teams. Die App läuft auf GitHub Pag
 
 - **Zugriff:** Man meldet sich mit dem eigenen Google-Konto an. Wer die Tabelle in Google sehen oder bearbeiten darf, darf das auch in der App, und niemand sonst.
 - **Eine Datenquelle:** Was in der App eingetragen wird, steht sofort in der Tabelle. Was in der Tabelle geändert wird, zeigt die App beim nächsten Laden (automatisch alle 2 Minuten oder über „Jetzt neu laden“).
-- **Demo ohne Anmeldung:** `…/Dienstplan-AN/?demo`. Die Demo-Daten bleiben nur im eigenen Browser.
 
 ---
 
