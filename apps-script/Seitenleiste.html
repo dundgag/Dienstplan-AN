@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+  body{font:14px Arial,sans-serif;margin:0;padding:10px;color:#1d2340}
+  h2{font-size:17px;margin:0 0 2px} .mut{color:#667} select{font-size:14px;padding:5px;border-radius:6px;border:1px solid #b9c0d8}
+  .top{display:flex;gap:6px;align-items:center;margin:8px 0}
+  .kpi{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+  .kpi div{background:#eef1fa;border-radius:8px;padding:6px 8px}.kpi b{display:block;font-size:18px}
+  .row{display:grid;grid-template-columns:52px 1fr;gap:6px;align-items:center;padding:5px 4px;border-bottom:1px solid #e3e6f0}
+  .row.we{background:#f3f5fb}.row.duty{box-shadow:inset 4px 0 #e8452c}.row.off{opacity:.5}
+  .row .dd{font-weight:bold}.row .dd small{display:block;font-weight:normal;color:#c0392b;font-size:11px}
+  .row select{width:100%}.info{font-size:12px;color:#445;margin-top:3px}.info b{color:#b03a1f}
+  .hint{font-size:12px;color:#667;margin:6px 0 10px}
+  #msg{position:sticky;top:0;background:#fff4b3;padding:6px;border-radius:6px;display:none;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div id="msg"></div>
+<h2 id="who">…</h2>
+<div class="top"><select id="mon"></select></div>
+<div class="kpi" id="kpi"></div>
+<p class="hint">Wunsch: „?“ = gewünscht, „!“ = unbedingt. Ohne Zeichen = fest (meist durch die Planung).</p>
+<div id="list">Lade …</div>
+<script>
+  var data=null;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function flash(t){var m=document.getElementById('msg');m.textContent=t;m.style.display='block';setTimeout(function(){m.style.display='none'},2200)}
+  function load(name){document.getElementById('list').textContent='Lade …';google.script.run.withSuccessHandler(render).withFailureHandler(function(e){document.getElementById('list').textContent='Fehler: '+e.message}).sidebarData(name||'')}
+  function options(cur){
+    var groups={},order=[];
+    data.codes.forEach(function(c){if(!groups[c.cat]){groups[c.cat]=[];order.push(c.cat)}
+      if(c.cat==='Wunsch'){groups[c.cat].push([c.k,c.l]);groups[c.cat].push([c.k+'!',c.l+' (unbedingt)'])}
+      else if(c.cat!=='Dienst'){groups[c.cat].push([c.k+'?',c.k+' – '+c.l+' (Wunsch)']);groups[c.cat].push([c.k+'!',c.k+' – '+c.l+' (unbedingt)'])}});
+    var h='<option value="">–</option>',found=!cur;
+    order.forEach(function(g){if(!groups[g].length)return;h+='<optgroup label="'+esc(g)+'">';groups[g].forEach(function(o){if(o[0]===cur)found=true;h+='<option value="'+esc(o[0])+'"'+(o[0]===cur?' selected':'')+'>'+esc(o[1])+'</option>'});h+='</optgroup>'});
+    if(!found)h+='<option selected value="'+esc(cur)+'">'+esc(cur)+' (fest eingetragen)</option>';
+    return h}
+  function render(d){
+    data=d;
+    document.getElementById('who').textContent=d.me||'Unbekannt';
+    document.getElementById('mon').innerHTML=d.months.map(function(m){return'<option'+(m===d.sheet?' selected':'')+'>'+esc(m)+'</option>'}).join('');
+    if(d.error){document.getElementById('list').textContent=d.error;return}
+    if(!d.hasCol){document.getElementById('list').innerHTML='<p>Für dich gibt es in „'+esc(d.sheet)+'“ keine Spalte – du bist in diesem Monat laut Blatt „Team“ nicht eingeplant.</p>';document.getElementById('kpi').innerHTML='';return}
+    var s=d.stats||{};
+    document.getElementById('kpi').innerHTML='<div><b>'+(s.bd||0)+'</b>Dienste</div><div><b>'+(s.we||0)+'</b>Fr/WE/FT</div><div><b>'+(s.u||0)+'</b>Urlaubstage</div><div><b>'+((s.h>0?'+':'')+(s.h||0))+'</b>Überstd. Monat</div>';
+    document.getElementById('list').innerHTML=d.days.map(function(x){
+      var fixed=x.val&&!/[?!]$/.test(x.val)&&x.val!=='+D'&&x.val!=='-D';
+      return '<div class="row'+(x.we?' we':'')+(x.duty?' duty':'')+(x.active?'':' off')+'"><div class="dd">'+x.wd+' '+x.d+'.'+(x.ft?'<small>'+esc(x.ft)+'</small>':'')+'</div><div>'+
+        '<select data-d="'+x.d+'"'+(x.active?'':' disabled')+'>'+options(x.val)+'</select>'+
+        (x.duty?'<div class="info"><b>'+esc(x.duty)+'</b>'+(x.mit?' – mit '+esc(x.mit):'')+'</div>':'')+
+        (x.note?'<div class="info">'+esc(x.note)+'</div>':'')+(fixed&&!x.duty?'':'')+'</div></div>'}).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#list select'),function(sel){sel.addEventListener('change',function(){
+      var v=sel.value,day=+sel.getAttribute('data-d');sel.disabled=true;
+      google.script.run.withSuccessHandler(function(ok){flash(ok?'Gespeichert':'Konnte nicht speichern');load(data.sheet)}).withFailureHandler(function(e){flash('Fehler: '+e.message);sel.disabled=false}).sidebarSet(data.sheet,day,v)})})
+  }
+  document.getElementById('mon').addEventListener('change',function(e){load(e.target.value)});
+  load('');
+</script>
+</body>
+</html>
