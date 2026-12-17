@@ -53,3 +53,12 @@ Gleich wie beim Apps-Script (Ordner `apps-script/`), beide können parallel genu
 
 ## Auf dem Handy wie eine App
 iPhone: Seite in Safari öffnen → Teilen → **Zum Home-Bildschirm**. Android: Chrome-Menü → **App installieren** / **Zum Startbildschirm hinzufügen**.
+
+## Nur-Ansicht (Standard)
+
+Die App **schreibt nie in die Google-Tabelle**. Eingetragen wird wie bisher nur in der Tabelle; die App ist Anzeige- und Planungshilfe:
+Dienstplan, NEF, Tagesübersicht, Mein Plan, Zahlen, Hinweise (Konflikte, Besetzung, freie Wochenenden) und **Dienstvorschläge als Entwurf** (werden nicht gespeichert – bei Bedarf als CSV exportieren und in der Tabelle eintragen).
+
+Die App liest die **bestehende Tabelle in ihrem bisherigen Aufbau**: je Monat ein Blatt, mit einer Kopfzeile, die „Dienst Anä 1“, „Dienst Anä 2“, „Rufdienst“, „Pflege“, die Personenspalten und „Anwesenheit“ enthält; Monat und Jahr stehen oben im Blatt (z. B. „Dezember 2026“) oder im Blattnamen. Positionen werden aus der Zeile „DIENSTREIHE“ abgeleitet (1 = OA, 1/2 = FA, 2 = AA bzw. FA bei „(F)“, LDF/RDKD/NA = keine Dienste), der Chef aus der Rufdienst-Spalte, Wunsch- und Höchstzahlen aus den Zeilen „WUNSCHZAHL“ / „HÖCHSTZAHL“.
+
+Google fragt nur nach **Leserechten** (`spreadsheets.readonly`). Wer später doch aus der App schreiben will, setzt in `config.js` zusätzlich `edit: true`.

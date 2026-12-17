@@ -100,6 +100,8 @@ details.warn{background:var(--p1);border:1px solid var(--ln);border-radius:12px;
 details.warn summary{cursor:pointer;font-weight:700;min-height:28px}details.warn li{margin:3px 0}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:8px 0}
 .leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:4px}
+body.ro [data-act=padd],body.ro [data-act=pbulk],body.ro [data-act=pedit],body.ro [data-act=pup],body.ro [data-act=pdown],body.ro [data-act=pdel],body.ro [data-act=cadd],body.ro [data-act=cdel],body.ro [data-act=mkmonth],body.ro [data-act=addcols],body.ro #chips,body.ro #pmB,body.ro #pmode,body.ro #multiB,body.ro [data-act=range],body.ro [data-act=approve],body.ro [data-act=undo],body.ro [data-act=accept],body.ro #prio{display:none!important}
+.robadge{background:#eaf1f8;color:var(--acc);border:1px solid #c9daee;border-radius:8px;padding:8px 12px;font-size:14px;margin:0 0 10px}
 </style>
 <main><div class="wrap">
 <div id="mbanner"></div>
@@ -423,7 +425,9 @@ const setSt=t=>{const e=$('#st');e.title=t;const sh=/fehlgeschlagen/.test(t)?'�
    Zusatzdaten der App (Planungsphase, Änderungsprotokoll, Saalplanung) liegen im versteckten Blatt „_App“. */
 const XC=window.DP_CONFIG||{};
 const DEMO=/[?&]demo\b/.test(location.search)||!XC.clientId;
-const SCOPE='https://www.googleapis.com/auth/spreadsheets';
+/* Nur-Lesen: Eingabe ausschließlich in der Google-Tabelle. Schreiben nur, wenn in config.js edit:true steht. */
+const RO=!XC.edit;
+const SCOPE='https://www.googleapis.com/auth/spreadsheets'+(XC.edit?'':'.readonly');
 const SN={team:'Team',codes:'Kürzel',set:'Einstellungen',app:'_App'};
 const HD={TAG:'Tag',DATUM:'Datum',A1:'Dienst Anä 1',A2:'Dienst Anä 2',RUF:'Rufdienst',WUN:'Dienstwünsche',STAFF:'da / nötig',SAELE:'OP-Säle',NOTE:'Notizen / Termine'};
 const NEFC=['NEF 3','NEF 3 Praktikum','NEF 5','NEF 6'];
@@ -498,7 +502,7 @@ function cfgToSheets(c){
  return{team,codes,bgs:c.codes.map(x=>x.bg),set}}
 async function loadCfg(){
  const meta=await getMeta();G.meta={};for(const s of meta.sheets||[])G.meta[s.properties.title]=s.properties.sheetId;
- if(G.meta[SN.team]==null||G.meta[SN.codes]==null||G.meta[SN.set]==null)return false;
+ if(G.meta[SN.team]==null||G.meta[SN.codes]==null||G.meta[SN.set]==null)return RO?await loadOrig(meta):false;
  const ranges=[qn(SN.team)+'!A2:N400',qn(SN.codes)+'!A2:F200',qn(SN.set)+'!A1:B60'];if(G.meta[SN.app]!=null)ranges.push(qn(SN.app)+'!A1:B1000');
  const[vr,col]=await Promise.all([batchGet(ranges),getBgs(qn(SN.codes)+'!A2:A200')]);
  const v=vr.valueRanges.map(x=>x.values||[]);
@@ -512,6 +516,65 @@ async function flushCfg(){
  if(J(now.codes)!==J(old.codes)||J(now.bgs)!==J(old.bgs)){const rows=now.codes.concat(Array(Math.max(0,old.codes.length-now.codes.length)).fill(Array(6).fill('')));if(rows.length)data.push({range:qn(SN.codes)+'!A2:F'+(rows.length+1),values:rows});now.bgs.forEach((b,i)=>{if(b!==old.bgs[i]||now.codes[i]?.[0]!==old.codes[i]?.[0])req.push(cellFmt(G.meta[SN.codes],i+1,0,b))})}
  if(J(now.set)!==J(old.set)){let last=G.setRows.length;for(const[key,l,v]of now.set){let i=G.setRows.findIndex(r=>labelKey(r[0])===key);if(i<0){i=last++;G.setRows[i]=[l,v];data.push({range:qn(SN.set)+'!A'+(i+1)+':B'+(i+1),values:[[l,v]]})}else if(String(G.setRows[i][1])!==String(v)){G.setRows[i][1]=v;data.push({range:qn(SN.set)+'!B'+(i+1),values:[[v]]})}}}
  if(data.length)await putValues(data);if(req.length)await batchUpd(req);G.cfgSnap=now}
+
+
+/* ---------- Original-Tabelle lesen (Aufbau wie eure bisherige Dienstplan-Tabelle) ---------- */
+const ORIGC=[['16','BD WT 16 Std.','Dienst',false,16,0,'#fbeb9c'],['N24L','NA LDF 24 Std.','Notarzt',true,'',0,'#9fd4a3'],['NT','NA Nideggen 8–20 Uhr','Notarzt',true,'',0,'#b0dcb2'],['NN','NA Nideggen 20–8 Uhr','Notarzt',true,'',0,'#b0dcb2'],['N8','Notarzt 8 Std.','Notarzt',true,'',0,'#c3e6c5'],['RDKD','Rettungsdienst / KD','Notarzt',true,'',0,'#bde4dc'],
+ ['SIL','Silvester-/Feiertagsregelung','Frei',true,'',0,'#cfe3f5'],['WEI','Weihnachts-/Feiertagsregelung','Frei',true,'',0,'#d9e8f7'],['B','Beschäftigungsverbot / abwesend','Abwesend',true,'',0,'#e6dcef'],['LDF','Einsatz LDF','Abwesend',true,'',0,'#b5e2cd'],['MA','Manager Anästhesie','Sonstiges',false,'',0,'#e3ecf7'],['Term','Termin','Sonstiges',false,'',0,'#eeeeee']];
+const nrm=v=>String(v??'').replace(/\(.*?\)/g,'').toLowerCase().replace(/[^a-zäöüß]/g,'');
+function shortName(h){let t=String(h).trim();if(t.includes(','))t=t.split(',')[0];t=t.replace(/\(.*$/,'').replace(/\d+\s*%.*$/,'').replace(/\s+NA\b.*$/,'').trim();
+ if(t===t.toUpperCase())t=t.toLowerCase().replace(/(^|\s)\S/g,x=>x.toUpperCase());return t}
+function monthOf(title,rows){const MS=MON.map(x=>x.toLowerCase());
+ const tryS=v=>{const t=String(v||'').toLowerCase().trim(),m=t.match(/^([a-zäö]+)\.?\s*'?(\d{2}|\d{4})$/);if(!m)return null;const i=MS.findIndex(x=>x===m[1]||x.slice(0,3)===m[1].slice(0,3));if(i<0)return null;const y=+m[2]<100?2000+ +m[2]:+m[2];return[y,i]};
+ for(const r of rows.slice(0,8))for(const c of r.slice(0,10)){const x=tryS(c);if(x)return x}return tryS(title)}
+function readOrig(sheets){/* sheets: [{title,rows}] → {persons,months} */
+ const P=new Map(),months={},rufN=new Set();let order=[];
+ for(const{title,rows}of sheets){const ym=monthOf(title,rows);if(!ym)continue;const[y,m]=ym;
+  const hi=rows.findIndex(r=>r.some(c=>String(c).trim()==='Dienst Anä 1'));if(hi<0)continue;
+  const H=rows[hi].map(x=>String(x??'').trim()),f=re=>H.findIndex(x=>re.test(x));
+  const c={a1:f(/^Dienst Anä 1$/),a2:f(/^Dienst Anä 2$/),ruf:f(/^Rufdienst$/),w1:f(/^Wünsche Gr 1/),w2:f(/^Wünsche Gr 2/),pf:f(/^Pflege$/),anw:f(/^Anwesenheit/),sa:f(/^geplante OP-Säle/i),br:f(/Broncho/i),kd:f(/KEIN DIENST/i)};
+  c.note=f(/^\d{4}\b.*Säle/i);if(c.note<0&&c.br>=0)c.note=c.br+1;
+  const nef={};H.forEach((x,i)=>{if(/NEF 3/.test(x))nef[/Praktikum/i.test(x)?'nef:NEF 3 Praktikum':'nef:NEF 3']=i;else if(/NEF 5/.test(x))nef['nef:NEF 5']=i;else if(/NEF 6/.test(x))nef['nef:NEF 6']=i});
+  const p0=c.pf>=0?c.pf+1:Math.max(c.a1,c.a2,c.ruf,c.w1,c.w2)+1,p1=c.anw>0?c.anw:H.length,pc=[];
+  const lab=t=>rows.find(r=>r.some(x=>String(x).trim().toUpperCase()===t));const lr=t=>rows.findIndex(r=>r.some(x=>String(x).trim().toUpperCase()===t));
+  const dr=lab('DIENSTREIHE'),iw=lr('WUNSCHZAHL'),ih=lr('HÖCHSTZAHL');
+  for(let i=p0;i<p1;i++){if(!H[i])continue;const n=shortName(H[i]);if(!n)continue;pc.push([n,i]);
+   const pct=(H[i].match(/(\d+)\s*\+\s*(\d+)\s*%/)||[]).slice(1).reduce((a,b)=>a+ +b,0)||+(H[i].match(/\((\d+)\s*%\)|\s(\d+)\s*%$/)||[]).slice(1).find(Boolean)||100;
+   const num=r=>{const v=String(r?.[i]??'').trim();return/^\d+/.test(v)?parseInt(v):0};
+   const p={n,id:n,k:n.slice(0,3),F:/\(F\)/.test(H[i]),dr:String(dr?.[i]??'').trim(),an:/NA\s*100/.test(H[i])?100:pct,
+    wu:num(rows[iw]),wuWE:num(rows[iw+1]),mx:num(rows[ih]),mxWE:num(rows[ih+1])};
+   if(!P.has(n)||key(y,m)>P.get(n)._k)P.set(n,Object.assign(p,{_k:key(y,m)}))}
+  const k=key(y,m);if(!order.length||k>order._k){order=pc.map(x=>x[0]);order._k=k}
+  const pnames=pc.map(x=>x[0]),match=v=>{const t=nrm(v);if(t.length<3)return null;return pnames.find(n=>{const q=nrm(n);return t===q||t.startsWith(q)||(q.startsWith(t)&&t.length>=4)})||null};
+  const mo=normM(null);
+  for(const r of rows.slice(hi+1)){const dm=String(r[1]??'').trim().match(/^(\d{1,2})[\/.](\d{1,2})/);if(!dm||+dm[2]!==m+1)continue;const d=+dm[1];
+   const slot=(sid,ci)=>{const v=String(r[ci]??'').trim();if(ci<0||!v)return;const p=match(v);(mo.s[sid]=mo.s[sid]||{})[d]=p?{p}:{t:v};if(sid==='ruf'&&p)rufN.add(p)};
+   slot('a1',c.a1);slot('a2',c.a2);slot('ruf',c.ruf);for(const sid in nef)slot(sid,nef[sid]);
+   for(const[n,ci]of pc){let v=String(r[ci]??'').trim();if(!v)continue;if(/^\(x\)$/i.test(v))v='X';const x=parseCell(v);if(x.plan)(mo.c[n]=mo.c[n]||{})[d]=x.plan;if(x.wish)(mo.w[n]=mo.w[n]||{})[d]=x.wish}
+   const nt=[c.note>=0?String(r[c.note]??'').trim():'',[c.w1,c.w2].some(i=>i>=0&&String(r[i]??'').trim())?'Wünsche: Gr 1 '+(String(r[c.w1]??'').trim()||'–')+' · Gr 2 '+(String(r[c.w2]??'').trim()||'–'):'',c.kd>=0&&String(r[c.kd]??'').trim()?'kein Dienst: '+String(r[c.kd]).trim():''].filter(Boolean).join(' / ');
+   if(nt)mo.n[d]=nt;
+   if(c.sa>=0){const sa=parseInt(String(r[c.sa]??''));if(!isNaN(sa)&&day(y,m,d).wk&&sa!==4)mo.o[d]=sa}}
+  months[k]=mo}
+ const names=[...order,...[...P.keys()].filter(n=>!order.includes(n))];
+ const persons=names.map(n=>{const p=P.get(n),nd=/^(LDF|RDKD|NA)$/i.test(p.dr),rolle=rufN.has(n)?'CA':p.dr==='1'?'OA':p.dr==='1/2'?'FA':(p.F?'FA':'AA');
+  return{id:n,n,k:p.k,rolle,nd,chef:rolle==='CA',g:gOf(rolle,nd),an:p.an,wu:p.wu,wuWE:p.wuWE,mx:p.mx,mxWE:p.mxWE,ur:31,fb:5,ue:0,per:[],mail:'',von:'',bis:''}});
+ return{persons,months}}
+async function loadOrig(meta){
+ const titles=(meta.sheets||[]).map(x=>x.properties.title).filter(t=>!t.startsWith('_'));
+ if(!titles.length)return false;const vr=await batchGet(titles.map(t=>qn(t)+'!A1:BZ80'));
+ const res=readOrig(vr.valueRanges.map((x,i)=>({title:titles[i],rows:(x.values||[]).map(r=>r.map(v=>v==null?'':String(v)))})));
+ if(!Object.keys(res.months).length)return false;
+ const codes=DEFC.map(r=>r[0]);const all=DEFC.concat(ORIGC.filter(r=>!codes.includes(r[0])));
+ S.cfg={codes:all.map(r=>({k:r[0],l:r[1],bg:r[6],abw:r[3],dur:r[4],h:r[5],cat:CAT_IN[r[2]]||'x'})),slots:[{id:'a1',n:HD.A1,g:1,t:'bd',req:1},{id:'a2',n:HD.A2,g:2,t:'bd',req:1},{id:'ruf',n:HD.RUF,g:'c',t:'ruf',req:0},...NEFC.map(n=>({id:'nef:'+n,n,g:0,t:'na',req:0}))],
+  persons:res.persons,saele:4,aussen:3,bdWT:'21',rules:{frist:30,minWE:2},v:1};
+ /* Monate: Wochenenden ohne OP-Säle-Angabe bleiben normal; d nach Dienst verknüpfen */
+ for(const k in res.months){const mo=res.months[k];
+  for(const name in mo.c)for(const d in mo.c[name]){const c=mo.c[name][d],sid=['a1','a2'].find(s=>mo.s[s]?.[d]?.p===name);
+   if(sid&&codeOf(c.k)?.cat==='bd')c.a=sid;else if(c.k==='d'){const ps=['a1','a2'].find(s=>mo.s[s]?.[+d-1]?.p===name);if(ps)c.a='d:'+ps+':'+k+':'+(+d-1)}}
+  const old=S.months[k];if(old)for(const sid in old.s)for(const d in old.s[sid])if(old.s[sid][d].v&&!mo.s[sid]?.[d])(mo.s[sid]=mo.s[sid]||{})[d]=old.s[sid][d];
+  S.months[k]=mo}
+ for(const k in S.months)if(!res.months[k]){S.months[k]=normM(null);G.missing.add(k)}
+ G.orig=true;return true}
 
 /* ---------- Monatsblätter ---------- */
 function parseCell(v){const s=String(v??'').trim();if(!s)return{};const c=codeOf(s);
@@ -538,7 +601,7 @@ function applySheet(k,rows){
   if(sid&&codeOf(c.k)?.cat==='bd')c.a=sid;else if(c.k==='d'){const pd=+d-1,ps=['a1','a2'].find(s=>mo.s[s]?.[pd]?.p===name);if(ps)c.a='d:'+ps+':'+k+':'+pd}}
  const ex=G.appRows['m:'+k];if(ex?.json){try{const j=JSON.parse(ex.json);if(j.st)mo.st=j.st;if(j.chg)mo.chg=j.chg;if(j.chgS)mo.chgS=j.chgS;if(j.log)mo.log=j.log;if(j.r)mo.r=j.r;for(const s in j.sug||{})for(const d in j.sug[s])if(mo.s[s]?.[d])mo.s[s][d].v=1}catch(e){}}
  S.months[k]=mo;G.base[k]={rows:days,cs,slotCols,pcols,head,roles:(rows[1]||[]).map(x=>String(x??'').trim())};G.extra[k]=extraJSON(mo);G.missing.delete(k)}
-function M(k){if(!S.months[k]){S.months[k]=normM(null);S.months[k]._loading=true;queueLoad(k)}return S.months[k]}
+function M(k){if(!S.months[k]&&G.orig){S.months[k]=normM(null);G.missing.add(k);return S.months[k]}if(!S.months[k]){S.months[k]=normM(null);S.months[k]._loading=true;queueLoad(k)}return S.months[k]}
 let qt;function queueLoad(k){G.queue.add(k);clearTimeout(qt);qt=setTimeout(loadQueued,40)}
 async function loadQueued(){if(!G.ready){qt=setTimeout(loadQueued,200);return}const ks=[...G.queue];G.queue.clear();if(!ks.length)return;
  const ex=ks.filter(k=>G.meta[titleOf(k)]!=null);
@@ -565,13 +628,13 @@ async function flushMonth(k){if(G.missing.has(k)||!G.base[k])return;const w=mont
  if(w.ex!==G.extra[k])await saveExtra('m:'+k,w.ex);G.base[k].rows=w.nb;G.extra[k]=w.ex}
 
 const dirty=new Set();let tmr,busy=false;
-function touch(p){dirty.add(p);clearTimeout(tmr);tmr=setTimeout(flush,700);setSt('speichert …')}
+function touch(p){if(RO){return}dirty.add(p);clearTimeout(tmr);tmr=setTimeout(flush,700);setSt('speichert …')}
 async function flush(){if(busy){tmr=setTimeout(flush,400);return}busy=true;let err=null;
  for(const p of[...dirty]){dirty.delete(p);try{if(p==='roster/config')await flushCfg();else await flushMonth(p.slice(7))}catch(e){err=e;dirty.add(p)}}
  busy=false;
  if(err){setSt(G.ro?'Nur lesen – keine Schreibrechte':'Speichern fehlgeschlagen');if(err.message!=='auth')toast('Nicht gespeichert: '+err.message);clearTimeout(tmr);if(err.message!=='auth'&&!G.ro)tmr=setTimeout(flush,8000)}
  else{setSt(DEMO?'gespeichert (Demo)':'gespeichert in der Google-Tabelle');if(G.reloadAll){G.reloadAll=false;reloadAll()}}}
-async function reloadAll(){if(busy||dirty.size||!G.ready)return;try{if(!await loadCfg())return;for(const k of Object.keys(G.base))G.queue.add(k);undo.length=0;await loadQueued()}catch(e){}}
+async function reloadAll(){if(busy||dirty.size||!G.ready)return;if(G.orig){try{await loadCfg();render()}catch(e){}return}try{if(!await loadCfg())return;for(const k of Object.keys(G.base))G.queue.add(k);undo.length=0;await loadQueued()}catch(e){}}
 
 /* ---------- Monat anlegen / Personen nachtragen / Tabelle einrichten ---------- */
 function orderPeople(a){const o=p=>p.chef?9:p.nd?8:{OA:1,FA:2,AA:3}[p.rolle]||5;return a.map((p,i)=>[p,i]).sort((x,y)=>o(x[0])-o(y[0])||x[1]-y[1]).map(x=>x[0])}
@@ -644,21 +707,46 @@ async function seedDemo(){
  const k=key(...norm(t.getFullYear(),t.getMonth()+1,1).slice(0,2)),tt=titleOf(k),hd=fakeDB().sheets[tt].rows[ROWH-1],c=n=>hd.indexOf(n)+1;
  await putValues([[ 'Falk',4,8,'U'],['Graf',11,12,'FB'],['Iske',18,22,'U?'],['Jung',9,9,'+D'],['Hahn',16,16,'-D!']].map(([n,a,b,v])=>({range:qn(tt)+'!'+colL(c(n))+(ROWD+a-1)+':'+colL(c(n))+(ROWD+b-1),values:Array(b-a+1).fill([v])})))}
 
+
+/* Demo im Nur-Lesen-Modus: erfundene Tabelle im Aufbau der Original-Tabelle */
+function seedOrigDemo(){G.fake={seq:100,sheets:{}};const F=G.fake;
+ const T=[['Albers (F)','CA'],['Brandt (F)','1'],['Cordes (F)','1'],['Dorn (F)','1'],['Ebert','1'],['Falk (F) 90%','1/2'],['Graf (F) 80%','1/2'],['Hahn (ESW)','2'],['Iske (WÜR)','2'],['Jung, Lea','2'],['Kraus (F)','2'],['Lenz, Tom','2'],['Moll (F) 50%','RDKD'],['Nagel (F) NA 100%','NA']];
+ const t=new Date();for(const[y,m]of[[t.getFullYear(),t.getMonth()],norm(t.getFullYear(),t.getMonth()+1,1).slice(0,2)]){
+  const n=dim(y,m),W=8+T.length+10,head=['Datum','','Dienst Anä 1 ','Dienst Anä 2','Wünsche Gr 1','Wünsche Gr 2','Rufdienst','Pflege',...T.map(x=>x[0]),'Anwesenheit ','incl. Rückfallebene','geplante OP-Säle','geplante Broncho',y+' 4 Op-Säle','KEIN DIENST! SA+SO ="X"','NAdienst DN NEF 3','NA-Praktikum NEF 3','NAdienst LDF NEF 5','NAdienst NID NEF 6'];
+  const rows=Array.from({length:8},()=>Array(W).fill(''));rows[2][2]='Dienstplan Anästhesie';rows[4][2]=MON[m]+' '+y;rows.push(head);
+  const g1=[1,2,3,4,5,6],g2=[5,6,7,8,9,10,11],sh=x=>T[x][0].split(/[ ,(]/)[0];let last={};
+  for(let d=1;d<=n;d++){const i=day(y,m,d),r=Array(W).fill('');r[0]=WD[i.w];r[1]=pad(d)+'/'+pad(m+1)+'/';
+   const free=x=>last[x]!==d-1&&!(d>2&&last[x]===d-2&&i.we);
+   const a=g1.filter(free)[(d*5)%g1.filter(free).length],b=g2.filter(x=>x!==a&&free(x))[(d*3)%g2.filter(x=>x!==a&&free(x)).length];
+   const code=i.we||i.ft?'24':'21';r[2]=T[a][0];r[3]=sh(b);r[8+a]=code;r[8+b]=code;last[a]=d;last[b]=d;
+   if(d>1){rows[rows.length-1].forEach(()=>{});const pr=rows[rows.length-1];[a,b].forEach(()=>{});for(let x=0;x<T.length;x++)if(/^2[14]$/.test(pr[8+x])&&!r[8+x])r[8+x]='d'}
+   if(i.we)r[6]=d%3?'':'Albers';else r[8]='MA';
+   if(d>=8&&d<=14&&!r[8+9])r[8+9]='U';if(d>=20&&d<=22&&!r[8+7])r[8+7]='FB';if(d===17&&!r[8+5])r[8+5]='U?';if(d===24&&!r[8+10])r[8+10]='-D!';
+   if(!i.we)r[8+12]='RDKD';r[8+13]=d%2?'N24':'NA';
+   const c0=8+T.length;r[c0]=7;r[c0+2]=i.wk?(d%9===0?'3!':4):'';r[c0+4]=d===5?'14:00 Teambesprechung':'';r[c0+6]=d%2?'Ext. Meier':'Ext. Schulz';r[c0+8]='Ext. Roth';
+   rows.push(r)}
+  rows.push(Array(W).fill(''));rows.push(['','','','','','','','DIENSTREIHE',...T.map(x=>x[1]==='CA'?'':x[1])]);
+  rows.push(['','','','WUNSCHZAHL','','','','GESAMT',...T.map(x=>/^(1|2|1\/2)$/.test(x[1])?'4':'X')]);rows.push(['','','','DIENSTE','','','','FR/SA/SO/FT',...T.map(x=>/^(1|2|1\/2)$/.test(x[1])?'2':'X')]);
+  rows.push(['','','','HÖCHSTZAHL','','','','GESAMT',...T.map(x=>/^(1|2|1\/2)$/.test(x[1])?'6':'X')]);rows.push(['','','','DIENSTE','','','','FR/SA/SO/FT',...T.map(x=>/^(1|2|1\/2)$/.test(x[1])?'3':'X')]);
+  F.sheets[MON[m]+' '+String(y).slice(2)]={id:F.seq++,rows,bg:{}}}}
+
 /* ---------- Start ---------- */
 async function afterLogin(){
  if(!SID){showLogin();return}
+ if(DEMO&&RO)seedOrigDemo();
  hideLogin();setSt('lädt …');
  try{
   if(!await loadCfg()){
-   if(DEMO){await seedDemo()}
+   if(DEMO&&RO){seedOrigDemo()}else if(DEMO){await seedDemo()}
+   else if(RO)throw new Error('In dieser Tabelle wurde kein Monatsblatt mit der Spalte „Dienst Anä 1“ gefunden');
    else{const ok=await askSetup();if(!ok)return;await setupSheets()}
    if(!await loadCfg())throw new Error('Einrichtung fehlgeschlagen')}
-  G.ready=true;setSt(DEMO?'Demo – Daten nur in diesem Browser':'verbunden mit der Google-Tabelle');render();
+  G.ready=true;setSt(DEMO?'Demo – Daten nur in diesem Browser':RO?'✓ liest die Google-Tabelle':'verbunden mit der Google-Tabelle');render();
   setInterval(()=>{if(document.visibilityState==='visible')reloadAll()},120000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reloadAll()});
  }catch(e){if(e.message!=='auth')showLogin('Fehler: '+e.message+(/nicht gefunden|Berechtigung/.test(e.message)?' – stimmt der Link, und ist die Tabelle für dein Google-Konto freigegeben?':''))}}
 function askSetup(){return new Promise(res=>{sheet(`<h3>Tabelle einrichten?</h3><p>In dieser Google-Tabelle fehlen die Blätter „Team“, „Kürzel“ und „Einstellungen“. Soll die App sie anlegen? Vorhandene Blätter bleiben unverändert.</p><div class="bar"><button class="pri" id="setupYes">Ja, einrichten</button></div>`);$('#setupYes').onclick=()=>{closeSheet();res(true)};})}
-function start(){
+function start(){if(RO)document.body.classList.add('ro');
  S.cfg={codes:DEFC.map(r=>({k:r[0],l:r[1],bg:r[6],abw:r[3],dur:r[4],h:r[5],cat:CAT_IN[r[2]]})),slots:[],persons:[],saele:4,aussen:3,bdWT:'21',rules:{frist:30,minWE:2}};
  if(DEMO){$('#demoTag').hidden=false;afterLogin();return}
  loadTok();if(G.token&&SID){initGis();afterLogin()}else{initGis();showLogin()}}
@@ -796,7 +884,7 @@ function autoPlan(mo){const{y,m}=ui,n=dim(y,m),st=stats(y,m);let cnt=0,miss=0;
 
 /* Rendern */
 
-function renderBanner(){const b=$('#mbanner');if(!b)return;if(!G.ready||!['plan','nef','tag','me'].includes(ui.tab)){b.innerHTML='';return}const k=key(ui.y,ui.m),mo=M(k);
+function renderBanner(){const b=$('#mbanner');if(!b)return;if(RO){const k=key(ui.y,ui.m);b.innerHTML=G.ready&&['plan','nef','tag','me'].includes(ui.tab)?(G.missing.has(k)?`<div class="robadge">Für ${MON[ui.m]} ${ui.y} gibt es in der Tabelle noch kein Monatsblatt.</div>`:`<div class="robadge">Nur Ansicht – eingetragen wird in der Google-Tabelle. Vorschläge der App sind nur Entwürfe und werden nicht gespeichert.</div>`):'';return}if(!G.ready||!['plan','nef','tag','me'].includes(ui.tab)){b.innerHTML='';return}const k=key(ui.y,ui.m),mo=M(k);
  if(mo._loading){b.innerHTML='<div class="mb">Lädt '+esc(titleOf(k))+' …</div>';return}
  if(G.missing.has(k)){b.innerHTML=`<div class="mb">Für <b>${esc(titleOf(k))}</b> gibt es noch kein Blatt in der Tabelle.<button class="pri" data-act="mkmonth">Monat anlegen</button></div>`;return}
  const B=G.base[k];if(!B){b.innerHTML='';return}
@@ -856,7 +944,7 @@ function rPlan(){const{y,m}=ui,k=key(y,m),mo=M(k),n=dim(y,m);M(key(...norm(y,m-1
  const cs=cfg().codes.filter(c=>ui.mode==='wish'||c.cat!=='wish');
  $('#chips').innerHTML=grouped(cs,c=>`<button class="chip${ui.mode==='wish'?' wishc':''}" data-act="chip" data-v="${esc(c.k)}" title="${esc(c.l)}" aria-pressed="${ui.code===c.k}" style="background:${esc(c.bg)};color:${ui.mode==='wish'?dk(c.bg):txt(c.bg)}">${esc(c.k)}</button>`,true)+`<button class="chip" data-act="chip" data-v="⌫" aria-pressed="${ui.code==='⌫'}" title="Eintrag löschen">⌫ Leeren</button>`;
  $('#hint').classList.toggle('on',!!(ui.code||ui.multi));
- $('#hint').textContent=ui.multi?(ui.code?`Markieren an: Mit dem Finger über mehrere Felder ziehen – „${ui.code}“ wird überall eingetragen.`:'Markieren an: Mit dem Finger über mehrere Felder ziehen, danach Kürzel auswählen. Zum Scrollen wieder ausschalten.'):ui.code?`„${ui.code}“ gewählt: Felder antippen zum ${ui.mode==='wish'?'Eintragen als Wunsch':'Eintragen'}. Nochmal antippen entfernt.`:(matchMedia('(max-width:760px)').matches?'Feld antippen oder Kürzel wählen · „Markieren“ für mehrere Felder':'Tipp: Kürzel oben wählen und Felder antippen, oder ein Feld direkt antippen. Mit der Maus über mehrere Felder ziehen markiert sie alle (am iPhone erst „Markieren“ einschalten). Dienstspalten (rot markiert) öffnen die Personenauswahl.');
+ $('#hint').textContent=RO?'Ansicht der Google-Tabelle · Tag antippen öffnet die Tagesübersicht · Änderungen bitte direkt in der Tabelle':ui.multi?(ui.code?`Markieren an: Mit dem Finger über mehrere Felder ziehen – „${ui.code}“ wird überall eingetragen.`:'Markieren an: Mit dem Finger über mehrere Felder ziehen, danach Kürzel auswählen. Zum Scrollen wieder ausschalten.'):ui.code?`„${ui.code}“ gewählt: Felder antippen zum ${ui.mode==='wish'?'Eintragen als Wunsch':'Eintragen'}. Nochmal antippen entfernt.`:(matchMedia('(max-width:760px)').matches?'Feld antippen oder Kürzel wählen · „Markieren“ für mehrere Felder':'Tipp: Kürzel oben wählen und Felder antippen, oder ein Feld direkt antippen. Mit der Maus über mehrere Felder ziehen markiert sie alle (am iPhone erst „Markieren“ einschalten). Dienstspalten (rot markiert) öffnen die Personenauswahl.');
  const hasSug=cfg().slots.some(s=>Object.values(mo.s[s.id]||{}).some(a=>a.v));
  $('#sugbtns').innerHTML=hasSug?'<button class="pri" data-act="accept">Vorschläge annehmen</button> <button data-act="reject">Vorschläge verwerfen</button>':'';
  const w=warnings(y,m);ui.warnList=w;$('#warn').innerHTML='';const wb=$('#warnB');wb.textContent=w.length?`⚠ ${w.length} Hinweis${w.length>1?'e':''}`:'✓ Keine Konflikte';wb.classList.toggle('has',!!w.length);renderPM(mo,y,m,w);
@@ -1161,10 +1249,12 @@ function endSel(e){if(!sel)return;const s=sel;const cells=selCells();sel=null;
  if(ui.code)applyMany(cells,ui.code,ui.mode,ui.prio);else openMulti(cells)}
 document.addEventListener('pointerup',endSel);document.addEventListener('pointercancel',endSel);
 
-document.addEventListener('click',e=>{if(suppress&&e.target.closest('#grid')){suppress=false;return}if(e.target===$('#sheet'))return closeSheet();const t=e.target.closest('[data-act]');if(!t||t.disabled)return;A[t.dataset.act]?.(t,e)});
+document.addEventListener('click',e=>{if(suppress&&e.target.closest('#grid')){suppress=false;return}if(e.target===$('#sheet'))return closeSheet();const t=e.target.closest('[data-act]');if(!t||t.disabled)return;if(RO&&!ROK.has(t.dataset.act)){if(t.dataset.act==='cell'){const p=per(t.dataset.p);toast((p?p.n+', ':'')+t.dataset.d+'. – eintragen bitte in der Google-Tabelle')}else toast('Nur Ansicht – eintragen bitte in der Google-Tabelle');return}A[t.dataset.act]?.(t,e)});
+const ROK=new Set(['tab','mode','ov','goday','dtoday','dnext','dprev','mnext','mprev','close','login','logout','reload','setsid','chsid','zoom','exp','xcsv','xhtml','jexp','warns','auto','reject','mev','chlog','pmmiss','demoreset']);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();if(ui.tab==='tag'&&$('#sheet').hidden&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)){if(e.key==='ArrowLeft')stepDay(-1);if(e.key==='ArrowRight')stepDay(1)}});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='prio'){ui.prio=t.value;return}
+ if(RO&&t.id!=='mesel'&&!t.closest('#login')){toast('Nur Ansicht – eintragen bitte in der Google-Tabelle');render();return}
  if(t.id==='rFr'||t.id==='rWE'){const v=+t.value||0;mutCfg(c=>{c.rules={...(c.rules||{}),[t.id==='rFr'?'frist':'minWE']:v}},false);return}
  if(t.id==='wbis'){const v=t.value;mut(mo=>{mo.st=Object.assign({},mo.st||{},{wbis:v})});return}
  if(t.id==='mesel'){ui.me=t.value;lsSet('me',t.value);render();return}
