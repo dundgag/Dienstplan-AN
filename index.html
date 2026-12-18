@@ -100,7 +100,7 @@ details.warn{background:var(--p1);border:1px solid var(--ln);border-radius:12px;
 details.warn summary{cursor:pointer;font-weight:700;min-height:28px}details.warn li{margin:3px 0}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:8px 0}
 .leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:4px}
-body.ro [data-act=padd],body.ro [data-act=pbulk],body.ro [data-act=pedit],body.ro [data-act=pup],body.ro [data-act=pdown],body.ro [data-act=pdel],body.ro [data-act=cadd],body.ro [data-act=cdel],body.ro [data-act=mkmonth],body.ro [data-act=addcols],body.ro #chips,body.ro #pmB,body.ro #pmode,body.ro #multiB,body.ro [data-act=range],body.ro [data-act=approve],body.ro [data-act=undo],body.ro [data-act=accept],body.ro #prio{display:none!important}
+body.gas [data-act=logout],body.gas [data-act=chsid],body.gas [data-act=login],body.ro [data-act=padd],body.ro [data-act=pbulk],body.ro [data-act=pedit],body.ro [data-act=pup],body.ro [data-act=pdown],body.ro [data-act=pdel],body.ro [data-act=cadd],body.ro [data-act=cdel],body.ro [data-act=mkmonth],body.ro [data-act=addcols],body.ro #chips,body.ro #pmB,body.ro #pmode,body.ro #multiB,body.ro [data-act=range],body.ro [data-act=approve],body.ro [data-act=undo],body.ro [data-act=accept],body.ro #prio{display:none!important}
 .robadge{background:#eaf1f8;color:var(--acc);border:1px solid #c9daee;border-radius:8px;padding:8px 12px;font-size:14px;margin:0 0 10px}
 </style>
 <main><div class="wrap">
@@ -427,6 +427,8 @@ const XC=window.DP_CONFIG||{};
 const DEMO=false; /* keine Beispieldaten mehr – die App zeigt nur eure eigene Google-Tabelle */
 /* Nur-Lesen: Eingabe ausschließlich in der Google-Tabelle. Schreiben nur, wenn in config.js edit:true steht. */
 const RO=!XC.edit;
+/* Google-Apps-Script-Version: App läuft als Google-Web-App, Daten kommen über google.script.run */
+const GAS=!!XC.gas;
 const SCOPE='https://www.googleapis.com/auth/spreadsheets'+(XC.edit?'':'.readonly');
 const SN={team:'Team',codes:'Kürzel',set:'Einstellungen',app:'_App'};
 const HD={TAG:'Tag',DATUM:'Datum',A1:'Dienst Anä 1',A2:'Dienst Anä 2',RUF:'Rufdienst',WUN:'Dienstwünsche',STAFF:'da / nötig',SAELE:'OP-Säle',NOTE:'Notizen / Termine'};
@@ -442,7 +444,7 @@ const DEFC=[['24','Bereitschaftsdienst WE/Feiertag 24 Std.','Dienst',false,24,8,
 const CAT_IN={Dienst:'bd',Frei:'frei',Urlaub:'u',Fortbildung:'fb',Krank:'k',Abwesend:'abw',Notarzt:'na',Wunsch:'wish',Sonstiges:'x'};
 const CAT_OUT={bd:'Dienst',frei:'Frei',u:'Urlaub',fb:'Fortbildung',fo:'Fortbildung',k:'Krank',abw:'Abwesend',na:'Notarzt',wish:'Wunsch',x:'Sonstiges'};
 const G={token:null,exp:0,tc:null,meta:{},base:{},extra:{},missing:new Set(),queue:new Set(),appRows:{},setRows:[],cfgSnap:null,ready:false,renames:[],ro:false};
-let SID=DEMO?'demo':(new URLSearchParams(location.search).get('sheet')||lsGet('sid')||XC.spreadsheetId||'');
+let SID=GAS?'gas':DEMO?'demo':(new URLSearchParams(location.search).get('sheet')||lsGet('sid')||XC.spreadsheetId||'');
 
 const sheetName=(y,m)=>MON[m]+' '+y;
 const titleOf=k=>{const[y,m]=k.split('-').map(Number);return sheetName(y,m-1)};
@@ -471,6 +473,7 @@ function hideLogin(){$('#login').hidden=true}
 /* ---------- Sheets-API ---------- */
 async function api(method,path,body){
  if(DEMO)return fakeApi(method,path,body);
+ if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(t=>{try{res(JSON.parse(t))}catch(e){rej(e)}}).withFailureHandler(e=>rej(new Error(e&&e.message||String(e)))).dpApi(method,path,body?JSON.stringify(body):''));
  if(!G.token||Date.now()>G.exp-30000){showLogin('Bitte neu anmelden (Sitzung abgelaufen).');throw new Error('auth')}
  const r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(SID)+path,{method,headers:{Authorization:'Bearer '+G.token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
  if(r.status===401){G.token=null;sessionStorage.removeItem('dp-tok');showLogin('Bitte neu anmelden (Sitzung abgelaufen).');throw new Error('auth')}
@@ -556,8 +559,13 @@ function readOrig(sheets){/* sheets: [{title,rows}] → {persons,months} */
    if(c.sa>=0){const sa=parseInt(String(r[c.sa]??''));if(!isNaN(sa)&&day(y,m,d).wk&&sa!==4)mo.o[d]=sa}}
   months[k]=mo}
  const names=[...order,...[...P.keys()].filter(n=>!order.includes(n))];
+ /* eindeutige Kürzel: Ben Taher → BenT, Benning → Benn */
+ const used=new Set(),kz=n=>{const w=n.split(/\s+/),c=[n.slice(0,3),w.length>1?w[0].slice(0,3)+w[1][0]:n.slice(0,4),n.slice(0,5),n.replace(/\s/g,'').slice(0,6)];for(const x of c)if(!used.has(x.toLowerCase())){used.add(x.toLowerCase());return x}return n};
+ const amb=new Set(names.map(n=>n.slice(0,3).toLowerCase()).filter((x,i,a)=>a.indexOf(x)!==i));
+ names.forEach(n=>{if(!amb.has(n.slice(0,3).toLowerCase()))used.add(n.slice(0,3).toLowerCase())});
+ const KZ={};names.forEach(n=>{KZ[n]=amb.has(n.slice(0,3).toLowerCase())?(()=>{const w=n.split(/\s+/);const x=w.length>1?w[0].slice(0,3)+w[1][0]:n.slice(0,4);used.add(x.toLowerCase());return x})():n.slice(0,3)});
  const persons=names.map(n=>{const p=P.get(n),nd=/^(LDF|RDKD|NA)$/i.test(p.dr),rolle=rufN.has(n)?'CA':p.dr==='1'?'OA':p.dr==='1/2'?'FA':(p.F?'FA':'AA');
-  return{id:n,n,k:p.k,rolle,nd,chef:rolle==='CA',g:gOf(rolle,nd),an:p.an,wu:p.wu,wuWE:p.wuWE,mx:p.mx,mxWE:p.mxWE,ur:31,fb:5,ue:0,per:[],mail:'',von:'',bis:''}});
+  return{id:n,n,k:KZ[n],rolle,nd,chef:rolle==='CA',g:gOf(rolle,nd),an:p.an,wu:p.wu,wuWE:p.wuWE,mx:p.mx,mxWE:p.mxWE,ur:31,fb:5,ue:0,per:[],mail:'',von:'',bis:''}});
  return{persons,months}}
 async function loadOrig(meta){
  const titles=(meta.sheets||[]).map(x=>x.properties.title).filter(t=>!t.startsWith('_'));
@@ -747,6 +755,7 @@ async function afterLogin(){
  }catch(e){if(e.message!=='auth')showLogin('Fehler: '+e.message+(/nicht gefunden|Berechtigung/.test(e.message)?' – stimmt der Link, und ist die Tabelle für dein Google-Konto freigegeben?':''))}}
 function askSetup(){return new Promise(res=>{sheet(`<h3>Tabelle einrichten?</h3><p>In dieser Google-Tabelle fehlen die Blätter „Team“, „Kürzel“ und „Einstellungen“. Soll die App sie anlegen? Vorhandene Blätter bleiben unverändert.</p><div class="bar"><button class="pri" id="setupYes">Ja, einrichten</button></div>`);$('#setupYes').onclick=()=>{closeSheet();res(true)};})}
 function start(){try{localStorage.removeItem(LS+'demo')}catch(e){}
+ if(GAS){document.body.classList.add('ro','gas');S.cfg={codes:DEFC.map(r=>({k:r[0],l:r[1],bg:r[6],abw:r[3],dur:r[4],h:r[5],cat:CAT_IN[r[2]]})),slots:[],persons:[],saele:4,aussen:3,bdWT:'21',rules:{frist:30,minWE:2}};afterLogin();return}
  if(!XC.clientId){if(RO)document.body.classList.add('ro');showLogin();return}
 if(RO)document.body.classList.add('ro');
  S.cfg={codes:DEFC.map(r=>({k:r[0],l:r[1],bg:r[6],abw:r[3],dur:r[4],h:r[5],cat:CAT_IN[r[2]]})),slots:[],persons:[],saele:4,aussen:3,bdWT:'21',rules:{frist:30,minWE:2}};

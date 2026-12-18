@@ -61,3 +61,11 @@ Dienstplan, NEF, Tagesübersicht, Mein Plan, Zahlen, Hinweise (Konflikte, Besetz
 Die App liest die **bestehende Tabelle in ihrem bisherigen Aufbau**: je Monat ein Blatt, mit einer Kopfzeile, die „Dienst Anä 1“, „Dienst Anä 2“, „Rufdienst“, „Pflege“, die Personenspalten und „Anwesenheit“ enthält; Monat und Jahr stehen oben im Blatt (z. B. „Dezember 2026“) oder im Blattnamen. Positionen werden aus der Zeile „DIENSTREIHE“ abgeleitet (1 = OA, 1/2 = FA, 2 = AA bzw. FA bei „(F)“, LDF/RDKD/NA = keine Dienste), der Chef aus der Rufdienst-Spalte, Wunsch- und Höchstzahlen aus den Zeilen „WUNSCHZAHL“ / „HÖCHSTZAHL“.
 
 Google fragt nur nach **Leserechten** (`spreadsheets.readonly`). Wer später doch aus der App schreiben will, setzt in `config.js` zusätzlich `edit: true`.
+
+## Einfacher Weg: als Google-Web-App (ohne Google Cloud)
+
+1. script.google.com → **Neues Projekt** → Name „Dienstplan“.
+2. Inhalt von `google-web-app/Code.gs` in `Code.gs` kopieren und bei `TABELLE` den Link eurer Google-Tabelle eintragen.
+3. Projekteinstellungen (Zahnrad) → Haken bei „appsscript.json-Manifestdatei im Editor anzeigen“ → Inhalt von `google-web-app/appsscript.json` einfügen (sorgt dafür, dass nur Leserechte angefragt werden).
+4. Speichern → **Bereitstellen → Neue Bereitstellung** → Typ **Web-App** → „Ausführen als: Nutzer, der auf die Web-App zugreift“, „Zugriff: Jeder mit Google-Konto“ → Bereitstellen → Zugriff erlauben.
+5. Die angezeigte Web-App-Adresse an die Kollegen geben. Jeder sieht nur, was er in der Tabelle sehen darf. Die App selbst wird automatisch von GitHub geladen.
