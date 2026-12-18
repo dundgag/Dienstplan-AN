@@ -473,7 +473,7 @@ function hideLogin(){$('#login').hidden=true}
 /* ---------- Sheets-API ---------- */
 async function api(method,path,body){
  if(DEMO)return fakeApi(method,path,body);
- if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(t=>{try{res(JSON.parse(t))}catch(e){rej(e)}}).withFailureHandler(e=>rej(new Error(e&&e.message||String(e)))).dpApi(method,path,body?JSON.stringify(body):''));
+ if(GAS)return new Promise((res,rej)=>{const to=setTimeout(()=>rej(new Error('Die Tabelle hat nach 90 Sekunden nicht geantwortet. Im Script-Editor unter „Ausführungen“ steht der Grund.')),90000);const ok=x=>{clearTimeout(to);res(x)},no=e=>{clearTimeout(to);rej(e)};google.script.run.withSuccessHandler(t=>{try{ok(JSON.parse(t))}catch(e){no(e)}}).withFailureHandler(e=>no(new Error(e&&e.message||String(e)))).dpApi(method,path,body?JSON.stringify(body):'')});
  if(!G.token||Date.now()>G.exp-30000){showLogin('Bitte neu anmelden (Sitzung abgelaufen).');throw new Error('auth')}
  const r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(SID)+path,{method,headers:{Authorization:'Bearer '+G.token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
  if(r.status===401){G.token=null;sessionStorage.removeItem('dp-tok');showLogin('Bitte neu anmelden (Sitzung abgelaufen).');throw new Error('auth')}
