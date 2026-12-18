@@ -66,6 +66,6 @@ Google fragt nur nach **Leserechten** (`spreadsheets.readonly`). Wer später doc
 
 1. script.google.com → **Neues Projekt** → Name „Dienstplan“.
 2. Inhalt von `google-web-app/Code.gs` in `Code.gs` kopieren und bei `TABELLE` den Link eurer Google-Tabelle eintragen.
-3. Projekteinstellungen (Zahnrad) → Haken bei „appsscript.json-Manifestdatei im Editor anzeigen“ → Inhalt von `google-web-app/appsscript.json` einfügen (sorgt dafür, dass nur Leserechte angefragt werden).
+3. Projekteinstellungen (Zahnrad) → Haken bei „appsscript.json-Manifestdatei im Editor anzeigen“ → Inhalt von `google-web-app/appsscript.json` einfügen (SpreadsheetApp.openById braucht das volle Tabellen-Recht; das Script liest trotzdem nur).
 4. Speichern → **Bereitstellen → Neue Bereitstellung** → Typ **Web-App** → „Ausführen als: Nutzer, der auf die Web-App zugreift“, „Zugriff: Jeder mit Google-Konto“ → Bereitstellen → Zugriff erlauben.
 5. Die angezeigte Web-App-Adresse an die Kollegen geben. Jeder sieht nur, was er in der Tabelle sehen darf. Die App selbst wird automatisch von GitHub geladen.
